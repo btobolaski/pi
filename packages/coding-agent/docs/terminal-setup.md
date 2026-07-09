@@ -265,7 +265,7 @@ Reports never contain prompts or model output. Pi sends them only after the term
 
 Pi tells the terminal how to bring the session back after the terminal restarts, with the [Program Resume Protocol (OSC 7577)](https://www.superlogical.com/rex/docs/build/program-resume). Terminals that support it set `OSC7577_TOKEN` in the environment; Pi reports only when it is set.
 
-The command contains everything needed to resume the session, because the terminal runs it without Pi's environment: the session ID (or the file path for a session opened from outside the session directory), `--agent-dir` and `--session-dir` when those folders are not the default, and the restriction and resource flags Pi was started with, as typed (tools, extensions, skills, prompt templates, themes, context files, system prompts, project trust, `--models`). For example, `pi --session <id> -t read,grep`. The terminal runs it in the session's directory. Other flags are left out, because the session keeps its model, thinking level, and name. The command Pi prints when you quit is the same without the repeated flags.
+The terminal runs the resume command without Pi's original environment. The command includes the session ID (or the file path for a session opened from outside the session directory), `--agent-dir` and `--session-dir` when those folders are not the default, and the restriction and resource flags Pi was started with, as typed (tools, extensions, skills, prompt templates, themes, context files, system prompts, project trust, `--models`). For example, `pi --session <id> -t read,grep`. The terminal runs the command in the session's active working directory. If Pi started with [`--cwd`](sessions.md#resume-in-the-launch-directory), the command repeats it so the session reopens in that directory rather than the directory stored in the session file. The session itself keeps its model, thinking level, and name. The command Pi prints when you quit omits the repeated flags.
 
 Pi updates the command when you start, resume, or fork a session, and once a new session has its first message. It removes the command while a new session has no messages, when you quit (`Ctrl+D`, `Ctrl+C` twice, `/quit`), and, if Pi was started with flags, when you open a session from another directory, because relative paths in the flags would point elsewhere. When the terminal closes or restarts and ends Pi, Pi leaves the command in place, so the terminal can resume it.
 
@@ -279,6 +279,7 @@ end
 
 local id = rex.match.uuid
 trust_pi("plain", "--session", id)
+trust_pi("launch_cwd", "--session", id, "--cwd")
 trust_pi("readonly", "--session", id, "-t", "read,grep,find,ls")
 trust_pi("readonly_noext", "--session", id, "-t", "read,grep,find,ls", "--no-extensions")
 -- A separate profile set with PI_CODING_AGENT_DIR and PI_CODING_AGENT_SESSION_DIR: absolute paths, before --session

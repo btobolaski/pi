@@ -28,6 +28,7 @@ export interface Args {
 	sessionId?: string;
 	fork?: string;
 	sessionDir?: string;
+	useLaunchCwd?: boolean;
 	models?: string[];
 	tools?: string[];
 	excludeTools?: string[];
@@ -57,8 +58,8 @@ export interface Args {
 	unknownFlags: Map<string, boolean | string>;
 	/**
 	 * The restriction and resource flags (tools, extensions, skills, prompt templates, themes, system prompts,
-	 * context files, project trust, scoped models) with their values, as typed and in order. pi repeats them in the
-	 * command a terminal resumes it with (OSC 7577).
+	 * context files, project trust, scoped models) and the cwd override, as typed and in order. pi repeats them in
+	 * the command a terminal resumes it with (OSC 7577).
 	 */
 	resumeFlags: string[];
 	diagnostics: Array<{ type: "warning" | "error"; message: string }>;
@@ -109,6 +110,7 @@ const RESUME_FLAGS = new Set([
 	"--no-approve",
 	"-na",
 	"--models",
+	"--cwd",
 ]);
 
 export function parseArgs(args: string[]): Args {
@@ -183,6 +185,8 @@ export function parseArgs(args: string[]): Args {
 			result.fork = args[++i];
 		} else if (arg === "--session-dir" && i + 1 < args.length) {
 			result.sessionDir = args[++i];
+		} else if (arg === "--cwd") {
+			result.useLaunchCwd = true;
 		} else if (arg === "--models" && i + 1 < args.length) {
 			result.models = args[++i]
 				.split(",")
@@ -361,6 +365,7 @@ ${chalk.bold("Options:")}
   --session-id <id>              Use the current directory's existing session with the ID, creating it otherwise
   --fork <path|id>               Fork a session by file path or full/partial ID into the current directory
   --session-dir <dir>            Directory for session storage and lookup (overrides ${ENV_SESSION_DIR} and the sessionDir setting)
+  --cwd                          Run a resumed session in the current directory, not its stored cwd
   --agent-dir <dir>              Config directory for settings, auth, and resources (overrides ${ENV_AGENT_DIR})
   --no-session                   Don't save session (ephemeral)
   --name, -n <name>              Set session display name
@@ -425,6 +430,9 @@ ${chalk.bold("Examples:")}
 
   # Continue previous session
   ${APP_NAME} --continue "What did we discuss?"
+
+  # Resume a session recorded in another directory, running it here instead
+  ${APP_NAME} --resume --cwd
 
   # Start a named session
   ${APP_NAME} --name "Refactor auth module"
