@@ -1020,6 +1020,7 @@ export const stream: StreamFunction<"anthropic-messages", AnthropicOptions> = (
 						applyOpenRouterReportedCost(
 							output.usage,
 							event.usage as typeof event.usage & OpenRouterUsageAccounting,
+							"scale-components",
 						);
 					}
 				}
